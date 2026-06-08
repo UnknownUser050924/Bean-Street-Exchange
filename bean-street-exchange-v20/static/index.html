@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bean Street Exchange — Community Commodities Terminal</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+  <div class="tape"><div class="tape-track" id="tape"></div></div>
+
+  <div class="wrap">
+
+    <header class="brand">
+      <div class="logo">
+        <span class="logo-mark">☕</span>
+        <span class="logo-text">Bean Street <b>Exchange</b></span>
+      </div>
+      <div class="wallet">
+        <div class="stat"><div class="k">Cash</div><div class="v cash" id="w-cash">$0.00</div></div>
+        <div class="stat"><div class="k">Net Worth</div><div class="v networth" id="w-networth">$0.00</div></div>
+        <div class="stat tier-strip" id="tier-strip" title="">
+          <div class="k">Tier <span class="tier-strip-name tier-intern" id="tier-strip-name">Intern</span> <span class="tier-strip-bonus" id="tier-strip-bonus"></span></div>
+          <div class="tier-strip-bar"><i id="tier-strip-fill"></i></div>
+        </div>
+        <div id="watchlist-panel" class="watchlist-panel" hidden></div>
+        <div class="stat"><div class="k">Rep · Session</div><div class="v" id="w-rep-line"><span id="w-rep">—</span> <span class="sess-sep">·</span> <span id="w-session">+$0</span></div></div>
+        <div class="stat"><div class="k">Income/sec</div><div class="v" id="w-per-sec">$0.00/s</div></div>
+        <button class="avatar-chip" id="account-btn" title="Account">
+          <span class="avatar-dot" id="avatar-dot">AT</span>
+          <span class="avatar-name" id="avatar-name">Anonymous Trader</span>
+        </button>
+        <button class="iconbtn" id="auth-btn" title="Sign in / Sign up">Sign in</button>
+        <button class="iconbtn" id="changelog-btn" title="What's new">📋</button>
+        <button id="mute-btn" class="iconbtn" title="Toggle sound">🔊</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-group="market"><span class="ti">📊</span> Market</button>
+      <button class="tab" data-group="produce"><span class="ti">⚙️</span> Production</button>
+      <button class="tab" data-group="trade"><span class="ti">📁</span> Trade</button>
+      <button class="tab" data-group="social"><span class="ti">💬</span> Social<span class="tab-badge daily-badge" id="daily-badge" hidden></span><span class="tab-badge" id="quests-badge" hidden></span></button>
+      <button class="tab" data-group="account"><span class="ti">👤</span> Account</button>
+      <span class="season-clock" id="season-clock" title="Time of day shifts demand">
+        <span class="realclock" id="realclock">
+          <span class="rc-emoji" id="rc-emoji">🕐</span>
+          <span class="rc-time" id="rc-time">--:--</span>
+          <span class="rc-period" id="rc-period">—</span>
+        </span>
+        <span class="season-sep">·</span>
+        <span id="season-emoji">⏳</span>
+        <span id="season-name">—</span>
+        <span class="season-bar"><i id="season-fill"></i></span>
+        <span class="season-countdown" id="season-countdown"></span>
+        <span class="season-next" id="season-next"></span>
+      </span>
+    </nav>
+
+    <nav class="subtabs" id="subtabs" hidden></nav>
+
+    <!-- ============== EVENT BANNER (v15.3) ============== -->
+    <div class="event-banner" id="event-banner" hidden>
+      <span class="eb-emoji" id="eb-emoji">✨</span>
+      <div class="eb-body">
+        <div class="eb-title"><b id="eb-name">Event</b> <span class="eb-tag" id="eb-tag"></span> <span class="eb-count" id="eb-count"></span></div>
+        <div class="eb-blurb" id="eb-blurb"></div>
+        <div class="eb-mission" id="eb-mission" hidden></div>
+      </div>
+      <button class="eb-x" id="eb-detail" title="Event details">›</button>
+    </div>
+
+    <!-- ============== PRODUCTION ============== -->
+    <section class="view" id="view-produce">
+      <div class="panel onboard" id="onboard" hidden>
+        <button class="onboard-x" id="onboard-x" title="Dismiss">✕</button>
+        <h2>👋 Welcome to Bean Street</h2>
+        <div class="sub">Click to harvest, build generators for passive income, refine raw goods into pricey products, then sell into the live market. Knock these out to find your feet:</div>
+        <div class="onboard-steps" id="onboard-steps"></div>
+      </div>
+
+      <!-- horizontal harvest strip -->
+      <div class="panel harvest-strip">
+        <div class="hs-icon">☕</div>
+        <div class="hs-info">
+          <div class="bean-count" id="bean-count">0</div>
+          <div class="rate" id="bean-rate">+0.00 / sec</div>
+        </div>
+        <div class="hs-stats">
+          <div class="hstat"><span>Click power</span><b id="click-power">+1</b></div>
+          <div class="hstat"><span>Generators</span><b id="gen-count">0</b></div>
+          <div class="hstat"><span>Idle income</span><b id="harvest-income">$0.00/s</b></div>
+          <div class="hstat"><span>Warehouse</span><b id="wh-value">$0</b></div>
+        </div>
+        <button class="harvest-btn" id="harvest"><span class="hb-main">HARVEST</span><span class="hb-sub">Click to pick beans</span></button>
+      </div>
+
+      <div class="season-hot" id="season-hot"></div>
+
+      <!-- Bean Farm idle layer -->
+      <details class="acc" data-acc="farm">
+        <summary class="acc-head">
+          <span class="acc-title">🌱 Bean Farm</span>
+          <span class="acc-note">passive beans · yield shifts with the season</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="sub">Buy land plots that grow raw beans on their own — no clicking. Yield rises in warm seasons and dips at night. Each plot costs more than the last.</div>
+          <div class="farm-strip" id="farm-strip"></div>
+          <div class="farm-foot">
+            <span id="farm-summary">No plots yet.</span>
+            <button class="btn sm" id="farm-buy">Buy plot · $500</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- warehouse -->
+      <details class="acc" data-acc="warehouse">
+        <summary class="acc-head">
+          <span class="acc-title">📦 Warehouse</span>
+          <span class="acc-note">your raw &amp; refined stock</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="inv" id="inventory"></div>
+        </div>
+      </details>
+
+      <!-- refinery -->
+      <details class="acc" data-acc="refinery" open>
+        <summary class="acc-head">
+          <span class="acc-title">⚗ Refinery</span>
+          <span class="acc-note">Beans → Roast → Grind → Brew → Café Menu drinks</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="flow-strip" id="flow-strip"></div>
+          <div id="refinery-list" class="refinery"></div>
+        </div>
+      </details>
+
+      <!-- upgrades grouped -->
+      <details class="acc" data-acc="upgrades" open>
+        <summary class="acc-head">
+          <span class="acc-title">🛠 Upgrades</span>
+          <span class="acc-note">click power · generators · refiners · trading</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="grid cols-2">
+            <div class="panel sect">
+              <div class="sect-label">👆 Click Power</div>
+              <div class="up-cards" id="upgrade-clicker"></div>
+            </div>
+            <div class="panel sect">
+              <div class="sect-label">Generators</div>
+              <div class="up-cards" id="upgrade-generators"></div>
+            </div>
+          </div>
+          <div class="grid cols-2" style="margin-top:16px;">
+            <div class="panel sect">
+              <div class="sect-label">Refiners</div>
+              <div class="up-cards" id="upgrade-refiners"></div>
+            </div>
+            <div class="panel sect">
+              <div class="sect-label">Trading Upgrades</div>
+              <div class="up-cards" id="upgrade-trading"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- prestige -->
+      <details class="acc" data-acc="prestige">
+        <summary class="acc-head">
+          <span class="acc-title">🏛 Company Shares (Prestige)</span>
+          <span class="acc-note">liquidate at $1M+ for permanent perks</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="prestige-card">
+            <p class="prestige-blurb">Liquidate at <b>$1,000,000+</b> net worth to bank <b>Prestige Points</b> spent on permanent perks. You lose cash, inventory &amp; upgrades, but keep the perks.</p>
+            <div class="pp-bar"><span>Prestige Points</span><b id="pp-count">0</b></div>
+            <div class="big" id="prestige-share-count">0 Shares</div>
+            <div class="ptree" id="ptree"></div>
+            <button class="btn" id="prestige-btn" disabled>Liquidate Company</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============== COFFEE SHOP (v15.3) ============== -->
+    <section class="view" id="view-shop">
+      <div class="panel shop-hero">
+        <div class="shop-hero-left">
+          <div class="sect-label" style="border:none;padding:0;margin:0;">☕ Your Coffee Shop</div>
+          <div class="sub" style="margin:6px 0 0;">Build out a real café for passive cash <b>and</b> a Star Rating. Higher ratings grant a permanent global bonus to all production and sell prices. Income accrues while you're away (capped 8h).</div>
+        </div>
+        <div class="shop-rating">
+          <div class="shop-stars" id="shop-stars">☆☆☆☆☆</div>
+          <div class="shop-rating-bar"><i id="shop-rating-fill"></i></div>
+          <div class="shop-rating-note" id="shop-rating-note">Unrated café</div>
+        </div>
+      </div>
+      <div class="panel sect loc-bar" id="loc-bar">
+        <div class="loc-bar-head">🏙️ Locations <span class="sub" style="display:inline;">— switch café, or expand into a new district</span></div>
+        <div class="loc-tabs" id="loc-tabs"></div>
+        <button class="btn sm loc-expand" id="loc-expand"></button>
+      </div>
+      <div class="shop-stats panel sect">
+        <div class="shop-stat"><span>Passive income</span><b id="shop-income">$0.00/s</b></div>
+        <div class="shop-stat"><span>Total ★ points</span><b id="shop-points">0</b></div>
+        <div class="shop-stat"><span>Global bonus</span><b id="shop-bonus">+0%</b></div>
+        <div class="shop-stat"><span>Fixtures owned</span><b id="shop-owned">0</b></div>
+      </div>
+      <div class="shop-actions" style="margin-top:16px;">
+        <div class="panel sect tipjar-panel">
+          <div class="sect-label">💰 Tip Jar</div>
+          <div class="sub">Passive income collects here between syncs. Collect it instantly whenever you like.</div>
+          <div class="tipjar-stats">
+            <div class="shop-stat"><span>In the jar</span><b id="shop-tipjar-amt">$0.00</b></div>
+            <div class="shop-stat"><span>Lifetime collections</span><b id="shop-tips-stat">0</b></div>
+          </div>
+          <button class="btn ghost" id="shop-tipjar-btn" style="margin-top:12px;width:100%;" disabled>💰 Collect Tips</button>
+          <div class="tipjar-daily">
+            <div class="tipjar-daily-info">
+              <div class="tipjar-daily-label">🎁 Daily Café Bonus</div>
+              <div class="tipjar-daily-sub">A bigger once-a-day reward — claimed as your <b>Daily Check-In</b> over in Quests → Daily Rewards.</div>
+            </div>
+            <button class="btn all sm" id="shop-daily-jump">→ Claim in Quests</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="acc" data-acc="shop-fixtures" open>
+        <summary class="acc-head">
+          <span class="acc-title">🏗️ Fixtures</span>
+          <span class="acc-note">passive cash income + ★ rating points</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="sub">Each fixture adds passive cash income and ★ rating points. Costs rise the more you own of one.</div>
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
+      </details>
+
+      <details class="acc" data-acc="shop-staff">
+        <summary class="acc-head">
+          <span class="acc-title">🧑‍🍳 Staff</span>
+          <span class="acc-note">crew that multiplies passive income · <span id="shop-staff-mult">×1.00</span></span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="sub">Hire and train crew to multiply your café's passive income. Each level stacks.</div>
+          <div class="shop-grid" id="shop-staff-grid"></div>
+        </div>
+      </details>
+
+      <details class="acc" data-acc="shop-marketing">
+        <summary class="acc-head">
+          <span class="acc-title">📣 Marketing Campaigns</span>
+          <span class="acc-note">temporary income surge · one at a time</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="sub">Spend cash for a temporary surge in passive income. One campaign at a time.</div>
+          <div class="shop-rating-note" id="shop-campaign-active" hidden style="margin:8px 0;"></div>
+          <div class="shop-grid" id="shop-campaign-grid"></div>
+        </div>
+      </details>
+
+      <details class="acc" data-acc="shop-seasonal" open>
+        <summary class="acc-head">
+          <span class="acc-title">🍹 Seasonal Special</span>
+          <span class="acc-note">limited-time drink · huge margins while in season</span>
+          <span class="acc-chev">▾</span>
+        </summary>
+        <div class="acc-body">
+          <div class="sub">Each season unlocks a special drink. Craft a batch from its key ingredient and it sells for several times the going rate — but only while the season lasts.</div>
+          <div id="seasonal-special" class="seasonal-special"></div>
+        </div>
+      </details>
+    </section>
+
+
+    <!-- ============== MARKET ============== -->
+    <section class="view active" id="view-market">
+      <div class="dash" id="market-dash"></div>
+      <div class="grid cols-side">
+        <div>
+          <div class="panel chart-panel">
+            <div class="chart-head">
+              <div>
+                <h2 id="chart-name">Raw Beans</h2>
+                <div class="chart-price"><span id="chart-price">$0.00</span> <span id="chart-delta" class="chart-delta"></span></div>
+                <div class="chart-forecast" id="chart-forecast" hidden></div>
+              </div>
+              <div class="chart-meta">
+                <div>High <b id="chart-high">—</b></div>
+                <div>Low <b id="chart-low">—</b></div>
+                <button class="btn sm ghost" id="ta-toggle" style="margin-top:6px;">TA: off</button>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <svg id="big-chart" viewBox="0 0 720 280" preserveAspectRatio="none"></svg>
+              <div id="chart-tip" class="chart-tip"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>Commodities <span class="flow-badge" id="flow-badge" hidden>📟 Terminal: live order-flow</span></h2>
+            <div class="sub">Tap a row to chart it. Selling adds supply (price falls); buying adds demand (price rises). The whole community — including the AI traders — moves these every <span id="tick-note">20</span>s. The % is the change since the last tick.</div>
+            <div id="commodity-list"></div>
+            <div class="more-com-row" id="more-com-row" hidden>
+              <select id="more-commodities" class="qty"></select>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>Short Positions</h2>
+            <div class="sub">Think a price will crash? Bet against it. Profit = (entry − exit) × qty. Collateral is locked while open.</div>
+            <div class="trade-row" style="margin-bottom:12px;">
+              <select id="short-com" class="qty" style="width:auto;"></select>
+              <input id="short-qty" class="qty" type="number" min="1" value="10" />
+              <button class="btn red sm" id="short-open">Open Short</button>
+            </div>
+            <div id="short-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel intel-panel collapsed" id="intel-panel">
+            <button class="intel-toggle" id="intel-toggle" aria-expanded="false">
+              <span class="intel-title"><span class="intel-ico">📡</span> Market Intel</span>
+              <span class="intel-meta"><span class="intel-badge" id="intel-badge">0</span><span class="intel-chev">▾</span></span>
+            </button>
+            <div class="intel-body" id="intel-body">
+              <div class="intel-tabs" role="tablist">
+                <button class="intel-tab active" data-itab="events" role="tab">Events</button>
+                <button class="intel-tab" data-itab="wire" role="tab">📰 News Wire</button>
+              </div>
+              <div class="intel-pane active" data-ipane="events">
+                <div class="sub">Macro events — and rumors — shaking the market.</div>
+                <div id="news-list"></div>
+              </div>
+              <div class="intel-pane" data-ipane="wire">
+                <div class="sub">Live catalysts, café buzz, and crash/boom warnings. Watch for ⚠️ — a shock is one tick out.</div>
+                <div id="news-feed-list" class="news-feed-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel sect" style="margin-top:18px;">
+            <div class="sect-label">🛠️ Tools</div>
+
+            <div class="tool-block">
+              <div class="tool-head">🗣️ Rumor Mill</div>
+              <div class="sub">Plant a rumor for <b>$<span id="rumor-cost">5000</span></b>. Whether the market believes it depends on your reputation. It can move the price, fizzle, or backfire.</div>
+              <div class="trade-row" style="margin-bottom:4px;flex-wrap:wrap;">
+                <select id="rumor-com" class="qty" style="width:auto;"></select>
+                <select id="rumor-dir" class="qty" style="width:auto;">
+                  <option value="bull">will surge ▲</option>
+                  <option value="bear">will crash ▼</option>
+                </select>
+                <button class="btn sm" id="rumor-plant">Plant Rumor</button>
+              </div>
+            </div>
+
+            <div class="tool-div"></div>
+
+            <div class="tool-block">
+              <div class="tool-head">🔔 Price Alerts</div>
+              <div class="sub">Get pinged when a price crosses your target — handy while clicking on Produce.</div>
+              <div class="trade-row" style="margin-bottom:10px;">
+                <select id="alert-com" class="qty" style="width:auto;"></select>
+                <select id="alert-dir" class="qty" style="width:auto;">
+                  <option value="above">≥</option>
+                  <option value="below">≤</option>
+                </select>
+                <input id="alert-price" class="qty" type="number" step="0.01" placeholder="price" style="width:80px;" />
+                <label class="alert-repeat" title="Re-arm after each trigger"><input type="checkbox" id="alert-repeat" /> repeat</label>
+                <button class="btn sm" id="alert-add">Add</button>
+              </div>
+              <div id="alert-list"></div>
+            </div>
+
+            <div class="tool-div"></div>
+
+            <div class="tool-block">
+              <div class="tool-head">🤖 Auto-Sell</div>
+              <div class="sub">Set a target price and your <b>entire holding</b> of that good sells automatically the moment the market reaches it. Alerts notify; this acts.</div>
+              <div class="trade-row" style="margin-bottom:10px;">
+                <select id="autosell-com" class="qty" style="width:auto;"></select>
+                <span style="color:var(--ink-dim);font:600 12px var(--mono);">sell all at ≥</span>
+                <input id="autosell-price" class="qty" type="number" step="0.01" placeholder="price" style="width:80px;" />
+                <button class="btn sm" id="autosell-add">Set</button>
+              </div>
+              <div id="autosell-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== QUESTS ============== -->
+    <section class="view" id="view-quests">
+      <div class="panel daily-panel daily-rewards" style="margin-bottom:16px;">
+        <h2>🎁 Daily Rewards <span class="chain-note">come back each day — a fresh challenge plus a café bonus</span></h2>
+        <div class="daily-rewards-grid">
+          <div class="dr-col">
+            <div class="dr-label">🔥 Daily Challenge <span class="dr-sub">one fresh goal · build a streak for bigger payouts</span></div>
+            <div id="daily-card" class="daily-card"></div>
+          </div>
+          <div class="dr-col dr-cafe">
+            <div class="dr-label">☕ Daily Check-In <span class="dr-sub" id="qr-cafe-note">your daily café bonus · scales with your café's income</span></div>
+            <button class="btn" id="qr-cafe-btn" style="margin-top:10px;width:100%;" disabled>🎁 Claim</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h2>🎯 Missions <button class="btn green sm" id="claim-all" style="margin-left:auto;" hidden>Claim All</button></h2>
+          <div class="sub">Ongoing goals that track automatically. Hit the target, claim the reward. New missions unlock as you clear them.</div>
+          <div id="missions-list" class="missions"></div>
+        </div>
+        <div class="panel">
+          <h2>📦 Exchange Contracts</h2>
+          <div class="sub">Timed delivery orders from the exchange. Hold enough of the requested good and fulfill before it expires for a cash bonus. A fresh contract appears when one closes.</div>
+          <div id="contracts-list" class="contracts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== PORTFOLIO ============== -->
+    <section class="view" id="view-portfolio">
+      <div class="grid cols-side">
+        <div>
+          <div class="panel">
+            <h2>Portfolio</h2>
+            <div class="sub">Your whole position at a glance.</div>
+            <div class="port-grid">
+              <div class="port-stat"><span>Cash</span><b id="p-cash">$0.00</b></div>
+              <div class="port-stat"><span>Inventory Value</span><b id="p-inv">$0.00</b></div>
+              <div class="port-stat"><span>Short Equity</span><b id="p-short">$0.00</b></div>
+              <div class="port-stat total"><span>Net Worth</span><b id="p-net">$0.00</b></div>
+              <div class="port-stat"><span>Session P&amp;L</span><b id="p-session">$0.00</b></div>
+              <div class="port-stat"><span>Reputation</span><b id="p-rep">—</b></div>
+            </div>
+            <div class="rep-note" id="rep-note"></div>
+          </div>
+
+          <div class="panel risk-panel" style="margin-top:18px;">
+            <h2>🛡️ Risk Dashboard</h2>
+            <div class="sub">Know your exposure before the market tests it.</div>
+            <div id="risk-dash" class="risk-grid"></div>
+          </div>
+
+          <div class="panel sect" style="margin-top:18px;">
+            <div class="sect-label">📈 Net Worth Over Time <span class="chain-note" id="nw-chart-range"></span></div>
+            <div class="nw-chart-wrap" id="nw-chart-wrap">
+              <svg id="nw-chart" viewBox="0 0 720 240" preserveAspectRatio="none"></svg>
+              <div class="nw-empty" id="nw-empty">Your net-worth curve will appear as you play.</div>
+              <div class="chart-tip" id="nw-tip"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>🤝 Auto-Traders <span class="chain-note">hire desks to trade while you're away</span></h2>
+            <div class="sub">Each hired desk works one commodity: it quietly buys when the price is cheap and sells when it's rich, around the clock. Passive income while you click, harvest, or sleep.</div>
+            <div class="trade-row" style="margin-bottom:12px;flex-wrap:wrap;">
+              <select id="algo-com" class="qty" style="width:auto;"></select>
+              <button class="btn sm" id="algo-hire"></button>
+            </div>
+            <div id="algo-list"></div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>📜 Futures Contracts</h2>
+            <div class="sub">Lock in a sell price now; it settles to cash after your chosen window no matter where the market goes. Longer windows lock a slightly <b>better</b> price. Goods are committed from your warehouse when you open.</div>
+            <div class="trade-row" style="margin-bottom:8px;flex-wrap:wrap;">
+              <select id="fut-com" class="qty" style="width:auto;"></select>
+              <input id="fut-qty" class="qty" type="number" min="1" value="10" />
+              <select id="fut-window" class="qty" style="width:auto;">
+                <option value="3">3 ticks · ×1.00</option>
+                <option value="6">6 ticks · ×1.03</option>
+                <option value="12">12 ticks · ×1.07</option>
+              </select>
+              <button class="btn sm" id="fut-open">Lock In Price</button>
+            </div>
+            <div class="fut-preview" id="fut-preview"></div>
+            <div id="futures-list"></div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>Holdings</h2>
+            <table class="lead">
+              <thead><tr><th>Commodity</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Value</th></tr></thead>
+              <tbody id="holdings-table"></tbody>
+            </table>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <h2>Open Shorts</h2>
+            <div id="port-shorts"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="align-self:start;">
+          <h2>Trade History</h2>
+          <div class="sub">Your recent fills.</div>
+          <div id="history-list" class="history"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== CHAT ============== -->
+    <section class="view" id="view-chat">
+      <div class="grid cols-side">
+        <div class="panel chat-panel sect">
+          <div class="sect-label">💬 Trader Chat</div>
+          <div class="chatlog" id="chatlog"></div>
+          <div class="typing" id="typing" hidden><span></span><span></span><span></span> AI traders are typing…</div>
+          <div class="chat-form">
+            <input id="chat-input" placeholder="Say something to the floor…" maxlength="280" />
+            <button class="btn" id="chat-send">Send</button>
+          </div>
+        </div>
+
+        <div class="panel sect lb-panel">
+          <div class="sect-label">🏆 Leaderboard <span class="season-flag" id="season-flag"></span></div>
+          <div class="lb-head"><span>Trader</span><span>Net Worth</span></div>
+          <div class="lb" id="leaderboard"></div>
+          <div class="rival" id="rival-line"></div>
+          <div class="season-rewards" id="season-rewards"></div>
+          <div class="season-podium" id="season-podium"></div>
+        </div>
+      </div>
+
+      <div class="panel sect" style="margin-top:16px;">
+        <div class="sect-label">📰 The Bean Street Post <span class="chain-note">publish a headline the whole floor reacts to</span></div>
+        <div class="sub">Write a headline and the AI traders will read it and react in chat. A bold, believable scoop can move sentiment — but publishing costs <b>5 reputation</b>, and the floor remembers if you cry wolf.</div>
+        <div class="news-compose">
+          <input id="news-headline" maxlength="120" placeholder="e.g. Frost wipes out Brazil bean harvest — shortage looms" />
+          <select id="news-slant" class="qty" style="width:auto;">
+            <option value="bull">bullish 📈</option>
+            <option value="bear">bearish 📉</option>
+          </select>
+          <button class="btn" id="news-publish">Publish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== PIT (casino hub) ============== -->
+    <section class="view" id="view-pit">
+      <div class="grid cols-2">
+        <div class="panel sect">
+          <div class="sect-label">🎲 The Bean Pit <span class="chain-note">unlocks after your first prestige</span></div>
+          <div class="sub">Wager raw beans on a single roll. Win <b>3×</b>, lose it all, or trigger a <b>market shock</b> that jolts a random commodity. High risk, high theatre.</div>
+          <div id="pit-locked" class="pit-locked">🔒 Prestige at least once to enter the Pit.</div>
+          <div id="pit-area" hidden>
+            <div class="pit-risk" id="pit-risk">
+              <button class="pit-risk-btn" data-risk="safe">🛡️ Safe</button>
+              <button class="pit-risk-btn active" data-risk="normal">⚖️ Normal</button>
+              <button class="pit-risk-btn" data-risk="degen">🔥 Degen</button>
+            </div>
+            <div class="pit-wager">
+              <input id="pit-amount" class="qty" type="number" min="1" placeholder="beans" style="width:120px;" />
+              <button class="btn all" id="pit-half">½</button>
+              <button class="btn all" id="pit-max">Max</button>
+              <button class="btn" id="pit-roll">Roll the Pit</button>
+            </div>
+            <div class="pit-result" id="pit-result">Place a wager and roll.</div>
+            <div class="pit-streak" id="pit-streak" hidden></div>
+            <div class="pit-odds" id="pit-odds"></div>
+            <div class="pit-history" id="pit-history"></div>
+          </div>
+        </div>
+
+        <div class="panel sect">
+          <div class="sect-label">🕶 Black Market <span class="chain-note">flash deals — here and gone</span></div>
+          <div class="sub">Limited-time power-ups appear at random. Pay cash, grab the edge before the timer runs out.</div>
+          <div id="blackmarket-list" class="bm-list"></div>
+        </div>
+      </div>
+
+      <div class="panel sect" style="margin-top:16px;">
+        <div class="sect-label">📈 Options Desk <span class="chain-note">guided ticket · 5× payout</span></div>
+        <div class="sub">Build a ticket step by step. Pick a commodity and a direction, set your premium, and see exactly what you need and what you'd win <b>before</b> you buy.</div>
+        <div class="opt-ticket" id="opt-ticket">
+          <div class="opt-step">
+            <span class="opt-step-n">1</span>
+            <div class="opt-step-body">
+              <label class="opt-lbl">Commodity</label>
+              <select id="opt-com" class="qty" style="width:100%;"></select>
+            </div>
+          </div>
+          <div class="opt-step">
+            <span class="opt-step-n">2</span>
+            <div class="opt-step-body">
+              <label class="opt-lbl">Direction</label>
+              <div class="opt-dir-toggle">
+                <button class="opt-dir-btn active" data-dir="call">📈 Call · price goes UP</button>
+                <button class="opt-dir-btn" data-dir="put">📉 Put · price goes DOWN</button>
+              </div>
+            </div>
+          </div>
+          <div class="opt-step">
+            <span class="opt-step-n">3</span>
+            <div class="opt-step-body">
+              <label class="opt-lbl">Premium (your stake)</label>
+              <div class="trade-row" style="margin:0;">
+                <input id="opt-premium" class="qty" type="number" min="1" placeholder="$" style="width:120px;" />
+                <button class="btn all sm" data-optprem="1000">$1k</button>
+                <button class="btn all sm" data-optprem="10000">$10k</button>
+                <button class="btn all sm" data-optprem="50000">$50k</button>
+              </div>
+            </div>
+          </div>
+          <div class="opt-preview" id="opt-preview">
+            <div class="opt-pv-line" id="opt-pv-outcome">Pick a commodity to preview your ticket.</div>
+            <div class="opt-pv-grid">
+              <div><span>Strike (now)</span><b id="opt-pv-strike">—</b></div>
+              <div><span>Settles in</span><b id="opt-pv-ticks">3 ticks</b></div>
+              <div class="win"><span>If you win</span><b id="opt-pv-payout">—</b></div>
+              <div class="loss"><span>Max loss</span><b id="opt-pv-maxloss">—</b></div>
+            </div>
+            <div class="opt-pv-hint" id="opt-pv-hint" hidden></div>
+          </div>
+          <button class="btn opt-buy" id="opt-open">Buy Option</button>
+        </div>
+        <div class="opt-open-label" id="opt-open-label" hidden>Open Options</div>
+        <div id="options-list"></div>
+      </div>
+    </section>
+
+    <!-- ============== AUTOMATION ============== -->
+    <section class="view" id="view-auto">
+      <div class="panel sect auto-master">
+        <div class="auto-master-row">
+          <div>
+            <div class="sect-label" style="border:none;padding:0;margin:0;">🤖 Automation Manager</div>
+            <div class="sub" style="margin:6px 0 0;">Let the terminal run your operation while you're busy. The engine evaluates your rules every few seconds, acts intelligently, and avoids conflicts. Turn on only what you want.</div>
+          </div>
+          <button class="toggle big-toggle" id="auto-master" role="switch" title="Master switch"><i></i></button>
+        </div>
+        <div class="auto-status" id="auto-status">Automation is off.</div>
+      </div>
+
+      <div class="panel sect" style="margin-top:16px;">
+        <div class="advisor-box">
+          <div class="advisor-icon">💡</div>
+          <div class="advisor-body">
+            <div class="advisor-label">Smart Advisor</div>
+            <div class="advisor-text" id="advisor-text">Tap "What now?" for the single highest-impact move right now.</div>
+          </div>
+          <button class="btn" id="advisor-btn">What now?</button>
+        </div>
+      </div>
+
+      <div class="auto-rules-head">
+        <div class="sect-label" style="border:none;padding:0;margin:0;">Rules <span class="chain-note" id="auto-rules-count">0 of 20 active</span></div>
+        <div class="auto-rules-actions">
+          <button class="btn ghost sm" id="auto-expand-all">Expand all</button>
+          <button class="btn ghost sm" id="auto-collapse-all">Collapse all</button>
+          <button class="btn ghost sm" id="auto-disable-all">Disable all</button>
+        </div>
+      </div>
+
+      <div class="grid cols-side" style="margin-top:14px;">
+        <div class="auto-groups">
+
+          <details class="acc auto-acc" data-acc="auto-grp-prod" open>
+            <summary class="acc-head">
+              <span class="acc-title">🏭 Production</span>
+              <span class="acc-note">harvest, generators, refining &amp; crafting</span>
+              <span class="auto-grp-badge" data-grp="prod">0/5</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>⚡ Auto-click harvest</b><span>Harvests beans for you at 20 clicks/sec — keeps running even while you're on other tabs.</span></div>
+                <button class="toggle" data-rule="autoClick" data-grp="prod" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>Auto-buy generators</b><span>Spend spare cash on the cheapest generator you can afford, when it pays back fast.</span></div>
+                <button class="toggle" data-rule="buyGenerators" data-grp="prod" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>Auto-refine</b><span>Continuously convert raw goods toward the highest-value product you can make.</span></div>
+                <button class="toggle" data-rule="refine" data-grp="prod" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>⚗️ Auto-upgrade refiners</b><span>Buys roasters, grinders, brew labs &amp; Café Menu stations when they're affordable and pay back fast.</span></div>
+                <button class="toggle" data-rule="autoUpgradeRefiners" data-grp="prod" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>☕ Auto-craft drinks</b><span>Keeps crafting toward the highest-value Café Menu drink you can currently make.</span></div>
+                <button class="toggle" data-rule="autoCraftDrinks" data-grp="prod" role="switch"><i></i></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc auto-acc" data-acc="auto-grp-trade">
+            <summary class="acc-head">
+              <span class="acc-title">📈 Trading &amp; selling</span>
+              <span class="acc-note">news reactions, sell high, desks, market upgrades &amp; targets</span>
+              <span class="auto-grp-badge" data-grp="trade">0/5</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>📰 Auto-react to news</b><span>When a crash or boom shock hits, dumps held stock before a slide or rides the spike on a boom.</span></div>
+                <button class="toggle" data-rule="autoNewsReact" data-grp="trade" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>Smart auto-sell</b><span>Sell a commodity when it trades above its baseline by your threshold and momentum is fading.</span></div>
+                <button class="toggle" data-rule="sellHigh" data-grp="trade" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule auto-sub">
+                <div class="auto-rule-info"><span>Sell threshold: <b id="auto-thresh-val">8%</b> above baseline</span></div>
+                <input type="range" id="auto-thresh" min="3" max="25" step="1" value="8" class="auto-range" />
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🎚️ Per-commodity auto-sell</b><span>Sell specific goods at their own % targets instead of one global threshold.</span></div>
+                <button class="toggle" data-rule="autoSellPerCommodity" data-grp="trade" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule auto-sub" id="auto-percom-wrap" hidden>
+                <div class="auto-rule-info" style="width:100%;">
+                  <div class="trade-row" style="margin:0 0 8px;flex-wrap:wrap;">
+                    <select id="percom-com" class="qty" style="width:auto;"></select>
+                    <span style="color:var(--ink-dim);font:600 12px var(--mono);">at +</span>
+                    <input id="percom-pct" class="qty" type="number" min="1" max="200" value="10" style="width:70px;" />
+                    <span style="color:var(--ink-dim);font:600 12px var(--mono);">%</span>
+                    <button class="btn sm" id="percom-add">Add</button>
+                  </div>
+                  <div id="percom-list" style="width:100%;"></div>
+                </div>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🧑‍💼 Auto-hire desks</b><span>Hire a new trading desk whenever you have a comfortable cash surplus (caps at 8 desks).</span></div>
+                <button class="toggle" data-rule="autoHire" data-grp="trade" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>📊 Auto-buy Trading upgrades</b><span>Picks up market upgrades (Terminal, Broker, Signal Desk…) you don't own yet, cheapest first, with a 30% buffer.</span></div>
+                <button class="toggle" data-rule="autoBuyTrading" data-grp="trade" role="switch"><i></i></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc auto-acc" data-acc="auto-grp-cafe">
+            <summary class="acc-head">
+              <span class="acc-title">☕ Café &amp; growth</span>
+              <span class="acc-note">cafés, trade routes, bean farm, deals, missions &amp; contracts</span>
+              <span class="auto-grp-badge" data-grp="cafe">0/7</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>☕ Auto-collect café tips</b><span>Empties every café location's tip jar each pass so passive income never sits idle.</span></div>
+                <button class="toggle" data-rule="autoTipJarAll" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🏙️ Auto-expand cafés</b><span>Opens the next district café when it's clearly affordable (keeps a 40% cash buffer).</span></div>
+                <button class="toggle" data-rule="autoExpandLocation" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🚚 Auto-manage trade routes</b><span>Signs the cheapest affordable supply route for steady passive income (keeps a 35% cash buffer).</span></div>
+                <button class="toggle" data-rule="autoRouteManage" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🌱 Auto-buy Bean Farm</b><span>Buys a new Bean Farm plot whenever it's affordable, keeping a 25% cash buffer.</span></div>
+                <button class="toggle" data-rule="autoBuyFarm" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🕶️ Auto-buy Black Market</b><span>Snaps up affordable Black Market deals the moment they appear (keeps a 20% cash buffer).</span></div>
+                <button class="toggle" data-rule="autoBuyBlackMarket" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>Auto-claim missions</b><span>Instantly claim any mission reward the moment it's done.</span></div>
+                <button class="toggle" data-rule="claimMissions" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>Auto-fulfill contracts</b><span>Deliver Exchange Contracts automatically when you hold enough.</span></div>
+                <button class="toggle" data-rule="fulfillContracts" data-grp="cafe" role="switch"><i></i></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc auto-acc" data-acc="auto-grp-research">
+            <summary class="acc-head">
+              <span class="acc-title">🔬 Research</span>
+              <span class="acc-note">spend banked Insight on the tech tree</span>
+              <span class="auto-grp-badge" data-grp="research">0/1</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🔬 Auto-research</b><span>Spends banked Insight on the cheapest unlockable node whose prerequisites are met. Runs last each pass.</span></div>
+                <button class="toggle" data-rule="autoResearch" data-grp="research" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule auto-locked">
+                <div class="auto-rule-info"><b>💡 Auto-earn Insight <span class="auto-soon">v21</span></b><span>Automatically claim Insight from missions and daily streaks. Coming in a future update.</span></div>
+                <button class="toggle" data-rule="autoEarnInsight" data-grp="research" role="switch" disabled><i></i></button>
+              </div>
+              <div class="auto-rule auto-locked">
+                <div class="auto-rule-info"><b>🛡️ Auto-reduce leverage <span class="auto-soon">v21</span></b><span>Aggressively unwind shorts on risk spikes. Coming in a future update.</span></div>
+                <button class="toggle" data-rule="autoReduceLeverage" data-grp="research" role="switch" disabled><i></i></button>
+              </div>
+              <div class="auto-rule auto-locked">
+                <div class="auto-rule-info"><b>📈 Auto-IPO targets <span class="auto-soon">v21</span></b><span>Float a café on the exchange when valuation targets are hit. Coming in a future update.</span></div>
+                <button class="toggle" data-rule="autoIPOTargets" data-grp="research" role="switch" disabled><i></i></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc auto-acc" data-acc="auto-grp-risk">
+            <summary class="acc-head">
+              <span class="acc-title">📉 Risk &amp; advanced</span>
+              <span class="acc-note">hedging, rebalancing, shorts, rumors, prestige &amp; cleanup</span>
+              <span class="auto-grp-badge" data-grp="risk">0/6</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🛡️ Auto-hedge on high leverage</b><span>When short exposure tops 60% of net worth, closes your best-PnL short to shed leverage gracefully.</span></div>
+                <button class="toggle" data-rule="autoHedgeWarning" data-grp="risk" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>⚖️ Auto-rebalance</b><span>If one holding tops 65% of your inventory value, skims half back to cash so no single good can sink the book.</span></div>
+                <button class="toggle" data-rule="autoRebalance" data-grp="risk" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>📉 Auto-manage shorts</b><span>Opens shorts on strong negative momentum and closes them on a reversal or profit (keeps a cash buffer).</span></div>
+                <button class="toggle" data-rule="autoManageShorts" data-grp="risk" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🗣️ Auto-plant rumors</b><span>Plants the occasional rumor on a sensible commodity — only when your reputation is high enough.</span></div>
+                <button class="toggle" data-rule="autoPlantRumors" data-grp="risk" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule auto-sub">
+                <div class="auto-rule-info"><span>Min reputation to plant: <b id="auto-rumorrep-val">65</b></span></div>
+                <input type="range" id="auto-rumorrep" min="40" max="95" step="5" value="65" class="auto-range" />
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>✨ Smart auto-prestige</b><span>Holds your liquidation until the payout is at least 2× your last prestige — never cashes out too early.</span></div>
+                <button class="toggle" data-rule="autoPrestige" data-grp="risk" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🧹 Auto-collect</b><span>Tidies up spent price alerts each tick so your Market panel stays clean.</span></div>
+                <button class="toggle" data-rule="autoCollect" data-grp="risk" role="switch"><i></i></button>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc auto-acc" data-acc="auto-grp-sched">
+            <summary class="acc-head">
+              <span class="acc-title">🕐 Schedule</span>
+              <span class="acc-note">only run automation during chosen day-phases</span>
+              <span class="auto-grp-badge" data-grp="sched">0/1</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body acc-rules">
+              <div class="auto-rule">
+                <div class="auto-rule-info"><b>🕐 Schedule by day-phase</b><span>Only run automation during the phases you choose below.</span></div>
+                <button class="toggle" data-rule="scheduleByPhase" data-grp="sched" role="switch"><i></i></button>
+              </div>
+              <div class="auto-rule auto-sub" id="auto-sched-wrap" hidden>
+                <div class="auto-rule-info" style="width:100%;">
+                  <div class="sched-phases" id="sched-phases">
+                    <button class="sched-btn active" data-phase="morning">🌅 Morning</button>
+                    <button class="sched-btn active" data-phase="midday">☀️ Midday</button>
+                    <button class="sched-btn active" data-phase="evening">🌆 Evening</button>
+                    <button class="sched-btn active" data-phase="night">🌙 Night</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <div class="panel sect auto-log-panel">
+          <div class="sect-label">Activity Log <button class="btn ghost sm" id="auto-clear-log" style="margin-left:auto;">Clear</button></div>
+          <div class="auto-log" id="auto-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== ACCOUNT ============== -->
+    <section class="view" id="view-account">
+      <div class="account">
+        <div class="acct-hero panel">
+          <div class="acct-avatar" id="acct-avatar">☕</div>
+          <div class="acct-id">
+            <div class="acct-name-row">
+              <span class="acct-name-display" id="acct-name-display">Anonymous Trader</span>
+              <button class="iconbtn acct-edit" id="acct-edit" title="Edit profile">✏️</button>
+            </div>
+            <div class="acct-rank" id="acct-rank">Trader</div>
+            <div class="acct-rep" id="acct-rep"></div>
+          </div>
+          <div class="acct-net">
+            <div class="k">Net Worth</div>
+            <div class="v networth" id="acct-net">$0.00</div>
+          </div>
+        </div>
+
+        <div class="panel sect" style="margin-top:18px;">
+          <div class="sect-label">🏆 Trader Tier <span class="chain-note">each tier grants a permanent global output bonus</span></div>
+          <div class="acct-tier-head">
+            <span class="acct-tier-name tier-intern" id="acct-tier-name">Intern</span>
+            <span class="acct-tier-perk" id="acct-tier-perk">No bonus yet</span>
+          </div>
+          <div class="acct-tier-bar"><i id="acct-tier-fill"></i></div>
+          <div class="acct-tier-note sub" id="acct-tier-note">—</div>
+          <details class="acc acct-acc" data-acc="acct-tiers">
+            <summary class="acc-head">
+              <span class="acc-title">📜 Full tier ladder</span>
+              <span class="acc-note">all ranks &amp; their bonuses</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <div class="tier-ladder" id="acct-tier-ladder"></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>Portfolio &amp; Reputation</h2>
+          <div class="grid cols-2" style="gap:18px;">
+            <div>
+              <div class="acct-stats">
+                <div class="acct-stat"><span>Cash</span><b id="acct-cash">$0.00</b></div>
+                <div class="acct-stat"><span>Inventory Value</span><b id="acct-inv">$0.00</b></div>
+                <div class="acct-stat"><span>Company Shares</span><b id="acct-shares">0</b></div>
+                <div class="acct-stat"><span>Gender</span><b id="acct-gender">—</b></div>
+                <div class="acct-stat"><span>Production Multiplier</span><b id="acct-mult">×1.0</b></div>
+                <div class="acct-stat"><span>Session P&amp;L</span><b id="acct-session">$0.00</b></div>
+                <div class="acct-stat"><span>Volume traded</span><b id="acct-volume">$0</b></div>
+                <div class="acct-stat"><span>Best single trade</span><b id="acct-best">$0</b></div>
+                <div class="acct-stat"><span>Drinks crafted</span><b id="acct-drinks">0</b></div>
+                <div class="acct-stat"><span>Total Trades</span><b id="acct-trades">0</b></div>
+                <div class="acct-stat"><span>Prestiges</span><b id="acct-prestiges">0</b></div>
+              </div>
+            </div>
+            <div>
+              <div class="acct-rep-big" id="acct-rep-big">—</div>
+              <div class="acct-rep-bar"><i id="acct-rep-fill"></i></div>
+              <div class="acct-stats" style="margin-top:14px;">
+                <div class="acct-stat"><span>Good calls (hits)</span><b id="acct-hits">0</b></div>
+                <div class="acct-stat"><span>Bad calls (misses)</span><b id="acct-misses">0</b></div>
+              </div>
+              <div class="sub" style="margin-top:12px;">Make accurate bull/bear calls in chat to climb. The more trusted you are, the harder AI traders follow your calls.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel sect" style="margin-top:18px;">
+          <div class="sect-label">🎖️ Badges &amp; Achievements <span class="chain-note" id="badge-count">0 earned</span> <span class="chain-note" id="ach-count" style="margin-left:8px;">0 / 0</span></div>
+          <div class="badge-grid" id="badge-grid"></div>
+          <div class="sect-label" style="margin-top:14px;">⭐ Achievement Showcase <span class="chain-note">pin your best 3</span></div>
+          <div class="ach-showcase" id="ach-showcase"></div>
+          <div class="ach-grid" id="ach-grid" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="panel sect" style="margin-top:18px;">
+          <details class="acc acct-acc" data-acc="acct-timeline" open>
+            <summary class="acc-head">
+              <span class="acc-title">🕘 Timeline</span>
+              <span class="acc-note">milestones &amp; big moments</span>
+              <span class="acc-chev">▾</span>
+            </summary>
+            <div class="acc-body">
+              <div class="timeline" id="timeline"></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="panel sect" style="margin-top:18px;">
+          <div class="sect-label">👥 Traders <span class="chain-note">view profiles, add friends, and DM them</span></div>
+          <div class="traders-grid" id="traders-grid"></div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>Account Details</h2>
+          <div class="acct-detail">
+            <span>Trader ID</span>
+            <code id="acct-pid">—</code>
+            <button class="btn sm" id="acct-copy">Copy</button>
+          </div>
+          <div class="sub" style="margin-top:8px;">This ID ties your progress to the market server. Your gameplay (inventory, upgrades) is saved locally in this browser.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== SETTINGS ============== -->
+    <section class="view" id="view-settings">
+      <div class="account">
+        <div class="panel">
+          <h2>Sound</h2>
+          <div class="set-row">
+            <div class="set-label"><b>Sound effects</b><span>Clicks, sells, alerts, chat blips.</span></div>
+            <button class="toggle" id="set-sound" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Volume</b><span>Master level for all sound effects. <b id="set-vol-val">100%</b></span></div>
+            <input type="range" id="set-vol" min="0" max="100" step="5" value="100" class="auto-range" style="max-width:160px;" />
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Dynamic soundtrack</b><span>Procedural background music that shifts with the market and time of day.</span></div>
+            <button class="toggle" id="set-music" role="switch"><i></i></button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>AI Chat (LLM)</h2>
+          <div class="sub">By default the AI traders chat with a fast offline engine — no setup. Add an Anthropic API key to upgrade their replies to real, in-character LLM generations. The key is kept only in this browser and sent to your local game server.</div>
+          <div class="set-status" id="llm-status">Status: offline engine</div>
+          <div class="trade-row" style="margin-top:10px;flex-wrap:wrap;">
+            <input id="set-apikey" class="apikey-input" type="password" placeholder="sk-ant-..." autocomplete="off" />
+            <button class="btn sm" id="set-apikey-save">Save &amp; Enable</button>
+            <button class="btn sm ghost" id="set-apikey-clear">Clear</button>
+          </div>
+          <div class="set-hint" id="set-apikey-msg"></div>
+          <div class="sub" style="margin-top:8px;">Get a key at <span class="link">console.anthropic.com</span>. Model: <code id="set-model">claude-haiku-4-5</code>.</div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>Game</h2>
+          <div class="set-row">
+            <div class="set-label"><b>Compact numbers</b><span>Show 26.7K instead of full 26,712.50.</span></div>
+            <button class="toggle" id="set-compact" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Market tick speed</b><span>How often prices re-price (server setting).</span></div>
+            <b id="set-tick">10s</b>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Confirm before prestige</b><span>Ask for confirmation before resetting your run for prestige rewards.</span></div>
+            <button class="toggle" id="set-confirm-prestige" role="switch"><i></i></button>
+          </div>
+          <div class="set-row danger">
+            <div class="set-label"><b>Reset local progress</b><span>Wipes your saved cash, inventory, upgrades &amp; settings in this browser. Cannot be undone.</span></div>
+            <button class="btn red sm" id="set-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>Notifications</h2>
+          <div class="set-row">
+            <div class="set-label"><b>Toast pop-ups</b><span>Little messages for sales, claims, builds and alerts.</span></div>
+            <button class="toggle" id="set-toasts" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Tier-up celebration</b><span>Full-screen flourish when you climb to a new trader tier.</span></div>
+            <button class="toggle" id="set-tierpop" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Daily café bonus</b><span>Show the claimable daily café bonus in the Daily Rewards hub (Social → Quests).</span></div>
+            <button class="toggle" id="set-dailycafe" role="switch"><i></i></button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h2>Display &amp; Accessibility</h2>
+          <div class="set-row">
+            <div class="set-label"><b>Reduce motion</b><span>Cut animations, pulses and confetti for a calmer, steadier screen.</span></div>
+            <button class="toggle" id="set-reduce-motion" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>High contrast</b><span>Stronger borders and text for better readability.</span></div>
+            <button class="toggle" id="set-high-contrast" role="switch"><i></i></button>
+          </div>
+          <div class="set-row">
+            <div class="set-label"><b>Keyboard shortcuts</b><span>View the full list of hotkeys for fast navigation and trading.</span></div>
+            <button class="btn sm ghost" id="set-shortcuts">⌨️ View shortcuts</button>
+          </div>
+        </div>
+
+        <div class="panel about-card" style="margin-top:18px;">
+          <div class="about-head">
+            <div class="about-logo">☕</div>
+            <div class="about-title">
+              <h2 style="margin:0;">Bean Street Exchange</h2>
+              <div class="about-meta"><span class="about-ver">v20.2</span><span class="about-dot">·</span><span>Build June 2026</span></div>
+            </div>
+            <button class="btn sm about-whatsnew" id="about-whatsnew">📋 What's new</button>
+          </div>
+          <p class="about-blurb">A coffee-themed community commodities clicker. Build a production chain, ride seasonal demand, trade futures, plant rumors, manage your reputation, and automate the whole desk.</p>
+          <div class="about-features">
+            <div class="about-feat"><span>🏭</span><div><b>Production chain</b><small>Beans → roast → grind → brew</small></div></div>
+            <div class="about-feat"><span>🌤️</span><div><b>Live seasons</b><small>Demand shifts through the day</small></div></div>
+            <div class="about-feat"><span>📈</span><div><b>Futures &amp; trading</b><small>Hedge, speculate, settle</small></div></div>
+            <div class="about-feat"><span>🗣️</span><div><b>Rumors &amp; reputation</b><small>Move the market, build a name</small></div></div>
+            <div class="about-feat"><span>🤖</span><div><b>AI traders</b><small>Moods, rivalries &amp; chatter</small></div></div>
+            <div class="about-feat"><span>☕</span><div><b>Coffee Shop</b><small>Idle income &amp; star rating</small></div></div>
+
+            <div class="about-feat"><span>🎪</span><div><b>Seasonal events</b><small>Live &amp; real-world tie-ins</small></div></div>
+            <div class="about-feat"><span>⚙️</span><div><b>Automation suite</b><small>18 rules · full hands-off</small></div></div>
+          </div>
+          <div class="about-foot">
+            <span class="about-tech">Built with Python · Flask · vanilla JS · Canvas</span>
+            <span class="about-credit">Made with ☕ by the Bean Street team</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== TRADE ROUTES ============== -->
+    <section class="view" id="view-routes">
+      <div class="panel">
+        <h2>🚚 Supply Contracts</h2>
+        <div class="sub">Lock in standing orders that pay out passive cash every market tick. Bigger routes pay more — but a bad shock can disrupt them. Cancel anytime.</div>
+        <div class="routes-summary" id="routes-summary"></div>
+      </div>
+      <div class="panel sect" style="margin-top:18px;">
+        <div class="sect-label">📜 Available Routes</div>
+        <div id="routes-available" class="routes-grid"></div>
+      </div>
+      <div class="panel sect" style="margin-top:18px;">
+        <div class="sect-label">✅ Your Active Routes</div>
+        <div id="routes-active" class="routes-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============== RESEARCH ============== -->
+    <section class="view" id="view-research">
+      <div class="panel">
+        <h2>🔬 Research Lab</h2>
+        <div class="sub">Spend <b>Insight</b> tokens to unlock permanent upgrades across Trading, Café, and Exchange branches. Earn Insight from missions and your daily streak.</div>
+        <div class="research-head" id="research-head"></div>
+      </div>
+      <div class="panel sect" style="margin-top:18px;">
+        <div id="research-tree" class="research-tree"></div>
+      </div>
+    </section>
+
+    <!-- ============== JOURNAL ============== -->
+    <section class="view" id="view-journal">
+      <div class="panel">
+        <h2>📜 Lore Journal</h2>
+        <div class="sub">Dispatches from your rise through Bean Street. New entries unlock as you hit milestones.</div>
+        <div id="journal-list" class="journal-list"></div>
+      </div>
+    </section>
+
+    <!-- ============== CAFÉ IPO ============== -->
+    <section class="view" id="view-ipo">
+      <div class="panel">
+        <h2>🏛️ Café IPO</h2>
+        <div class="sub">Take Bean Street public. Once you run a 4★+ flagship at fixture tier 5 with a healthy net worth, you can float shares, hit quarterly targets, and watch bots trade your stock.</div>
+        <div id="ipo-body" class="ipo-body"></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      Bean Street Exchange v20.2 · cloud saves · live News Feed · crash &amp; boom shocks · Risk Dashboard · multi-café locations ·
+      seasonal specials · trade routes · Research Tree · Lore Journal · 25 automation rules ·
+      AI traders with moods &amp; rivalries · add an API key in Settings for LLM-powered chat.
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- v17 tier-up celebration -->
+  <div class="tierup-modal" id="tierup-modal">
+    <div class="tierup-card">
+      <div class="tierup-burst">🏆</div>
+      <div class="tierup-kicker">TIER UP</div>
+      <div class="tierup-name tier-intern" id="tierup-name">Tycoon</div>
+      <div class="tierup-perk-label">New permanent perk</div>
+      <div class="tierup-perk" id="tierup-perk">+30% global output</div>
+      <button class="btn green" onclick="document.getElementById('tierup-modal').classList.remove('show')">Keep grinding →</button>
+    </div>
+  </div>
+
+  <!-- profile editor modal -->
+  <div class="modal-overlay" id="profile-modal" hidden>
+    <div class="modal">
+      <div class="modal-title">Edit Profile</div>
+      <div class="pf-avatar-edit">
+        <div class="pf-avatar-preview" id="pf-avatar-preview">☕</div>
+        <div class="pf-avatar-actions">
+          <label class="btn sm ghost" for="pf-avatar-file">Choose image…</label>
+          <input type="file" id="pf-avatar-file" accept="image/*" hidden />
+          <button class="btn sm ghost" id="pf-avatar-clear">Remove</button>
+          <div class="pf-hint">Square images look best. Stored only in your browser.</div>
+        </div>
+      </div>
+      <label class="pf-label">Or pick a coffee avatar</label>
+      <div class="pf-presets" id="pf-presets"></div>
+      <label class="pf-label">Trader name</label>
+      <input class="apikey-input" id="pf-name" maxlength="24" placeholder="Your trader name" />
+      <label class="pf-label">Gender <span class="pf-opt">(optional)</span></label>
+      <div class="pf-gender" id="pf-gender">
+        <button class="pf-gender-opt" data-g="Male">Male</button>
+        <button class="pf-gender-opt" data-g="Female">Female</button>
+        <button class="pf-gender-opt" data-g="Non-binary">Non-binary</button>
+        <button class="pf-gender-opt" data-g="">Prefer not to say</button>
+      </div>
+      <div class="modal-btns">
+        <button class="btn ghost" id="pf-cancel">Cancel</button>
+        <button class="btn" id="pf-save">Save profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- auth modal -->
+  <div class="modal-overlay" id="auth-modal" hidden>
+    <div class="modal auth-modal">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-mode="signin">Sign In</button>
+        <button class="auth-tab" data-mode="signup">Sign Up</button>
+      </div>
+
+      <div class="auth-pane" id="auth-pane-signin">
+        <div class="saved-accts" id="saved-accts" hidden>
+          <label class="pf-label">Your accounts</label>
+          <div class="saved-acct-list" id="saved-acct-list"></div>
+          <div class="saved-divider"><span>or sign in with another</span></div>
+        </div>
+        <label class="pf-label">Email</label>
+        <input class="apikey-input auth-input" id="si-email" type="email" placeholder="you@example.com" autocomplete="username" />
+        <label class="pf-label">Password</label>
+        <input class="apikey-input auth-input" id="si-pass" type="password" placeholder="Your password" autocomplete="current-password" />
+        <label class="remember-row"><input type="checkbox" id="si-remember" checked /> <span>Remember me on this device</span></label>
+        <button class="btn auth-submit" id="si-submit">Sign In</button>
+        <button class="auth-link" id="si-forgot">Forgot password?</button>
+        <div class="set-hint" id="si-msg"></div>
+      </div>
+
+      <div class="auth-pane" id="auth-pane-signup" hidden>
+        <label class="pf-label">Email</label>
+        <input class="apikey-input auth-input" id="su-email" type="email" placeholder="you@example.com" autocomplete="username" />
+        <label class="pf-label">Password <span class="pf-opt">(min 6 characters)</span></label>
+        <input class="apikey-input auth-input" id="su-pass" type="password" placeholder="Choose a password" autocomplete="new-password" />
+        <button class="btn auth-submit" id="su-submit">Create Account</button>
+        <div class="auth-note">Your current progress will be linked to this account.</div>
+        <div class="set-hint" id="su-msg"></div>
+      </div>
+
+      <div class="auth-pane" id="auth-pane-forgot" hidden>
+        <div class="auth-back" id="fg-back">← Back to sign in</div>
+        <label class="pf-label">Email</label>
+        <input class="apikey-input auth-input" id="fg-email" type="email" placeholder="you@example.com" />
+        <label class="pf-label">Recovery code</label>
+        <input class="apikey-input auth-input" id="fg-code" placeholder="XXXX-XXXX-XXXX" />
+        <label class="pf-label">New password</label>
+        <input class="apikey-input auth-input" id="fg-pass" type="password" placeholder="New password" />
+        <button class="btn auth-submit" id="fg-submit">Reset Password</button>
+        <div class="set-hint" id="fg-msg"></div>
+      </div>
+
+      <button class="modal-x" id="auth-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- recovery-code reveal modal -->
+  <div class="modal-overlay" id="recovery-modal" hidden>
+    <div class="modal">
+      <div class="modal-title">🔑 Save your recovery code</div>
+      <p class="auth-note">This is the <b>only</b> way to reset your password — there's no email server. Store it somewhere safe.</p>
+      <div class="recovery-code" id="recovery-code">----</div>
+      <div class="modal-btns">
+        <button class="btn" id="recovery-done">I've saved it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- completed missions modal (v15.2) -->
+  <div class="modal-overlay" id="completed-modal" hidden>
+    <div class="modal completed-modal">
+      <div class="modal-title">✅ Completed missions</div>
+      <div class="completed-list" id="completed-list"></div>
+      <button class="modal-x" id="completed-close" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- generic confirm modal (v15.2) -->
+  <div class="modal-overlay" id="confirm-modal" hidden>
+    <div class="modal confirm-box">
+      <div class="modal-title" id="confirm-title">Are you sure?</div>
+      <div class="confirm-body" id="confirm-body"></div>
+      <div class="modal-btns">
+        <button class="btn ghost" id="confirm-cancel">Cancel</button>
+        <button class="btn" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- changelog / update log modal -->
+  <div class="modal-overlay" id="changelog-modal" hidden>
+    <div class="modal changelog-modal">
+      <div class="changelog-head">
+        <div>
+          <div class="modal-title">📋 Update Log</div>
+          <div class="changelog-sub">Everything that's changed in Bean Street Exchange.</div>
+        </div>
+        <button class="modal-x" id="changelog-close" title="Close">✕</button>
+      </div>
+      <div class="changelog-body" id="changelog-body"></div>
+    </div>
+  </div>
+
+  <!-- keyboard cheatsheet -->
+  <div class="modal-overlay" id="cheatsheet-modal" hidden>
+    <div class="modal">
+      <button class="modal-x" id="cheatsheet-close" title="Close">✕</button>
+      <div class="modal-title">⌨️ Keyboard Shortcuts</div>
+      <div class="cheat-list">
+        <div class="cheat-row"><kbd>H</kbd><span>Harvest beans</span></div>
+        <div class="cheat-row"><kbd>B</kbd><span>Buy cheapest affordable generator</span></div>
+        <div class="cheat-row"><kbd>S</kbd><span>Sell your most-valuable holding</span></div>
+        <div class="cheat-row"><kbd>Q</kbd><span>Jump to Quests</span></div>
+        <div class="cheat-row"><kbd>A</kbd><span>Jump to Automation</span></div>
+        <div class="cheat-row"><kbd>G</kbd><span>Toggle automation engine on/off</span></div>
+        <div class="cheat-row"><kbd>M</kbd><span>Toggle sound</span></div>
+        <div class="cheat-row"><kbd>C</kbd><span>Open the update log / changelog</span></div>
+        <div class="cheat-row"><kbd>1</kbd>–<kbd>5</kbd><span>Switch tabs (Market…Chat)</span></div>
+        <div class="cheat-row"><kbd>?</kbd><span>This cheatsheet</span></div>
+        <div class="cheat-row"><kbd>Esc</kbd><span>Close any popup</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievement detail modal (v15) -->
+  <div class="modal-overlay" id="ach-modal" hidden>
+    <div class="modal ach-modal-card">
+      <button class="modal-x" id="achm-close" title="Close">✕</button>
+      <div class="achm-head">
+        <div class="achm-icon" id="achm-icon">🔒</div>
+        <div class="achm-headtext">
+          <div class="achm-tier" id="achm-tier"></div>
+          <div class="achm-name" id="achm-name">Locked</div>
+          <span class="achm-status" id="achm-status">Locked</span>
+        </div>
+      </div>
+      <div class="achm-body">
+        <div class="achm-desc-label" id="achm-desc-label">How to unlock</div>
+        <div class="achm-desc" id="achm-desc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== TRADER PROFILE ============== -->
+  <div class="modal-overlay" id="trader-modal" hidden>
+    <div class="modal trader-modal-card">
+      <button class="modal-x" id="trm-close" title="Close">✕</button>
+      <div class="trm-head">
+        <div class="trm-avatar" id="trm-avatar">🤖</div>
+        <div class="trm-headtext">
+          <div class="trm-name" id="trm-name">Trader</div>
+          <div class="trm-arch" id="trm-arch"></div>
+          <span class="trm-mood" id="trm-mood"></span>
+        </div>
+      </div>
+      <div class="trm-stats">
+        <div class="trm-stat"><span>Net Worth</span><b id="trm-net">$0</b></div>
+        <div class="trm-stat"><span>Rival</span><b id="trm-rival">—</b></div>
+      </div>
+      <div class="trm-blurb" id="trm-blurb"></div>
+      <div class="trm-voice" id="trm-voice"></div>
+      <div class="trm-actions">
+        <button class="btn" id="trm-friend">Add Friend</button>
+        <button class="btn ghost" id="trm-message">Message</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== DIRECT MESSAGE ============== -->
+  <div class="modal-overlay" id="dm-modal" hidden>
+    <div class="modal dm-modal-card">
+      <div class="dm-head">
+        <div class="dm-avatar" id="dm-avatar">🤖</div>
+        <div class="dm-headtext"><div class="dm-name" id="dm-name">Trader</div><div class="dm-sub" id="dm-sub">Direct message</div></div>
+        <button class="modal-x" id="dm-close" title="Close">✕</button>
+      </div>
+      <div class="dm-log" id="dm-log"></div>
+      <div class="dm-typing" id="dm-typing" hidden><i></i><i></i><i></i></div>
+      <div class="dm-compose">
+        <input id="dm-input" maxlength="200" placeholder="Type a message…" autocomplete="off" />
+        <button class="btn sm" id="dm-send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/game.js"></script>
+</body>
+</html>

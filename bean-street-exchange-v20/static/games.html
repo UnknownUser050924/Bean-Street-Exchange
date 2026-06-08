@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bean Street Games</title>
+  <link rel="stylesheet" href="/landing.css" />
+  <style>
+    body{ background:var(--espresso,#1a0f07); min-height:100vh; }
+    .games-hero{ text-align:center; padding:80px 20px 40px; }
+    .games-hero h1{ font:900 42px/1.1 var(--disp,'Georgia',serif); color:var(--foam,#fff5eb); margin:0 0 12px; }
+    .games-hero p{ font:400 16px/1.6 var(--mono,'Courier New',monospace); color:var(--ink-dim,#b09070); max-width:540px; margin:0 auto; }
+    .games-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px;
+      max-width:860px; margin:0 auto; padding:0 20px 80px; }
+    .games-page-card{ display:block; background:var(--panel,#2a1c10); border:1.5px solid var(--line-2,#4a3828);
+      border-radius:18px; padding:30px 26px 24px; text-decoration:none; color:inherit;
+      transition:border-color .15s, transform .15s, box-shadow .15s; position:relative; }
+    .games-page-card:hover{ border-color:var(--accent,#c47a3a); transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,.3); }
+    .games-page-card.featured{ border-color:var(--accent,#c47a3a); }
+    .gpc-emoji{ font-size:48px; margin-bottom:14px; }
+    .gpc-name{ font:900 20px var(--disp,'Georgia',serif); color:var(--foam,#fff5eb); margin-bottom:8px; }
+    .gpc-desc{ font:400 13px/1.6 var(--mono,'Courier New',monospace); color:var(--ink-dim,#b09070); }
+    .gpc-tags{ display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
+    .gpc-tag{ font:700 10px var(--mono,'Courier New',monospace); letter-spacing:.1em; text-transform:uppercase;
+      padding:3px 9px; border-radius:20px; background:var(--panel-2,#3d2918); color:var(--ink-dim,#b09070);
+      border:1px solid var(--line-2,#4a3828); }
+    .gpc-tag.hot{ background:var(--accent,#c47a3a); color:var(--foam,#fff5eb); border-color:var(--accent,#c47a3a); }
+    .gpc-tag.new{ background:var(--green,#3a9c6b); color:#fff; border-color:var(--green,#3a9c6b); }
+    .gpc-cta{ display:inline-block; margin-top:16px; font:700 12px var(--mono,'Courier New',monospace);
+      background:var(--accent,#c47a3a); color:var(--foam,#fff5eb); padding:7px 18px; border-radius:8px;
+      text-decoration:none; transition:background .15s; }
+    .gpc-cta:hover{ background:var(--accent-hot,#e08a3a); }
+  </style>
+</head>
+<body>
+  <div id="site-nav"></div>
+
+  <div class="games-hero">
+    <div class="lp-eyebrow" style="margin-bottom:14px;">🎮 Bean Street Games</div>
+    <h1>Pick your empire</h1>
+    <p>Strategy idle games set in the Bean Street universe. Trade, build, and dominate — each game a different angle on the same obsession.</p>
+  </div>
+
+  <div class="games-grid">
+
+    <a class="games-page-card featured" href="/play">
+      <div class="gpc-emoji">☕</div>
+      <div class="gpc-name">Bean Street Exchange</div>
+      <div class="gpc-desc">The flagship idle tycoon. Trade live commodities through News Feeds and crash/boom shocks, build a chain of cafés, research permanent upgrades, automate 25 rules, grind the leaderboard, and prestige into a market magnate.</div>
+      <div class="gpc-tags">
+        <span class="gpc-tag hot">⭐ Original</span>
+        <span class="gpc-tag">Idle</span>
+        <span class="gpc-tag">Tycoon</span>
+        <span class="gpc-tag">Leaderboard</span>
+      </div>
+      <span class="gpc-cta">Play now →</span>
+    </a>
+
+    <a class="games-page-card" href="/games/mercantile">
+      <div class="gpc-emoji">🗺️</div>
+      <div class="gpc-name">Mercantile</div>
+      <div class="gpc-desc">A map-based trade-route sim. Charter ships, hire agents, move goods between ports, and build a trading empire across the high seas. Economy and exploration combined.</div>
+      <div class="gpc-tags">
+        <span class="gpc-tag new">New</span>
+        <span class="gpc-tag">Strategy</span>
+        <span class="gpc-tag">Map</span>
+        <span class="gpc-tag">Trade Routes</span>
+      </div>
+      <span class="gpc-cta">Play Mercantile →</span>
+    </a>
+
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="/site.js"></script>
+</body>
+</html>

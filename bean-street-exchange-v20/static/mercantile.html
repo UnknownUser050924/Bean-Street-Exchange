@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercantile — Bean Street Games</title>
+  <link rel="stylesheet" href="/mercantile.css" />
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header id="top-bar">
+  <a class="tb-logo" href="/games">⚓ <span>Mercantile</span></a>
+  <div class="tb-stat">
+    <div class="k">Gold</div>
+    <div class="v" id="tb-gold">500g</div>
+  </div>
+  <div class="tb-stat">
+    <div class="k">Total Earned</div>
+    <div class="v green" id="tb-total">0g</div>
+  </div>
+  <div class="tb-stat">
+    <div class="k">Income</div>
+    <div class="v green" id="tb-income">+0/min</div>
+  </div>
+  <div class="tb-stat">
+    <div class="k">Day</div>
+    <div class="v" id="tb-day">Day 1</div>
+  </div>
+  <div class="tb-stat">
+    <div class="k">Agents</div>
+    <div class="v" id="tb-agents">0</div>
+  </div>
+  <div class="tb-stat">
+    <div class="k">Routes</div>
+    <div class="v" id="tb-routes">0</div>
+  </div>
+  <div class="tb-speed">
+    <button class="speed-btn active" data-s="1">1×</button>
+    <button class="speed-btn" data-s="2">2×</button>
+    <button class="speed-btn" data-s="4">4×</button>
+  </div>
+</header>
+
+<!-- ===== LAYOUT ===== -->
+<div id="layout">
+
+  <!-- MAP -->
+  <div id="map-wrap">
+    <svg id="map-svg" viewBox="0 0 900 450" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sea background -->
+      <rect class="sea-bg" x="0" y="0" width="900" height="450"/>
+
+      <!-- Wave texture lines -->
+      <g opacity=".12" stroke="#6ab4d8" stroke-width=".6" fill="none">
+        <path d="M0 60 Q80 50 160 60 Q240 70 320 60 Q400 50 480 60 Q560 70 640 60 Q720 50 800 60 Q860 70 900 60"/>
+        <path d="M0 120 Q80 110 160 120 Q240 130 320 120 Q400 110 480 120 Q560 130 640 120 Q720 110 800 120 Q860 130 900 120"/>
+        <path d="M0 180 Q80 170 160 180 Q240 190 320 180 Q400 170 480 180 Q560 190 640 180 Q720 170 800 180 Q860 190 900 180"/>
+        <path d="M0 240 Q80 230 160 240 Q240 250 320 240 Q400 230 480 240 Q560 250 640 240 Q720 230 800 240 Q860 250 900 240"/>
+        <path d="M0 300 Q80 290 160 300 Q240 310 320 300 Q400 290 480 300 Q560 310 640 300 Q720 290 800 300 Q860 310 900 300"/>
+        <path d="M0 360 Q80 350 160 360 Q240 370 320 360 Q400 350 480 360 Q560 370 640 360 Q720 350 800 360 Q860 370 900 360"/>
+      </g>
+
+      <!-- Islands (static decorative land masses) -->
+      <!-- Island near Haven -->
+      <ellipse class="island" cx="180" cy="130" rx="48" ry="32"/>
+      <!-- Island near Duskport -->
+      <ellipse class="island" cx="340" cy="200" rx="52" ry="28"/>
+      <!-- Island near Caldera (volcanic) -->
+      <ellipse class="island" cx="500" cy="100" rx="40" ry="26"/>
+      <!-- Island near Merrowgate -->
+      <ellipse class="island" cx="600" cy="260" rx="55" ry="30"/>
+      <!-- Island near Sundara -->
+      <ellipse class="island" cx="420" cy="340" rx="50" ry="24"/>
+      <!-- Island near Ironbay -->
+      <ellipse class="island" cx="240" cy="300" rx="46" ry="28"/>
+      <!-- Island near Amberfall -->
+      <ellipse class="island" cx="690" cy="140" rx="42" ry="22"/>
+      <!-- Island near Pearlhaven -->
+      <ellipse class="island" cx="760" cy="310" rx="38" ry="20"/>
+
+      <!-- Volcano hint on Caldera -->
+      <polygon class="island" points="500,74 514,100 486,100" fill="#4a2a10" opacity=".8"/>
+
+      <!-- Title watermark -->
+      <text x="450" y="430" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="rgba(106,180,216,.2)" letter-spacing="6">MERCANTILE SEA CHART</text>
+    </svg>
+  </div>
+
+  <!-- SIDE PANEL -->
+  <div id="side-panel">
+    <div class="sp-tabs">
+      <div class="sp-tab active" data-tab="world">World</div>
+      <div class="sp-tab" data-tab="agents">Agents</div>
+      <div class="sp-tab" data-tab="routes">Routes</div>
+      <div class="sp-tab" data-tab="upgrades">Upgrades</div>
+      <div class="sp-tab" data-tab="log">Log</div>
+    </div>
+    <div class="sp-body" id="sp-body">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+</div>
+
+<!-- TRADE MODAL -->
+<div class="merc-overlay" id="trade-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="merc-modal" id="trade-modal">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="merc-toast"></div>
+
+<script src="/mercantile.js"></script>
+</body>
+</html>
